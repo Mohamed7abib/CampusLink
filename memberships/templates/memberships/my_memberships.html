@@ -1,0 +1,115 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">My Memberships</h1>
+            <p class="text-muted mb-0">Track applications, approvals, and club membership.</p>
+        </div>
+        <a class="btn btn-outline-primary" href="{% url 'clubs:discover_clubs' %}">Discover clubs</a>
+    </div>
+
+    {% if notifications %}
+        <div class="alert alert-info">
+            <strong>Recent membership updates</strong>
+            {% for notification in notifications %}
+                <div class="small mt-1">{{ notification.message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if memberships %}
+        <div class="row">
+
+            {% for membership in memberships %}
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                {{ membership.club.name }}
+                            </h5>
+
+                            <p class="text-muted">
+                                {{ membership.club.category }}
+                            </p>
+
+                            <p>
+                                <strong>Department:</strong>
+                                {{ membership.department.name|default:"Not selected" }}
+                            </p>
+                            <p>
+                                <strong>Motivation:</strong>
+                                {{ membership.motivation|default:"Not provided." }}
+                            </p>
+
+                            <p>
+                                <strong>Status:</strong>
+
+                                {% if membership.status == "PENDING" %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+                                {% elif membership.status == "APPROVED" %}
+                                    <span class="badge bg-success">
+                                        Approved
+                                    </span>
+                                {% elif membership.status == "LEFT" %}
+                                    <span class="badge bg-secondary">Left</span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Rejected
+                                    </span>
+                                {% endif %}
+                            </p>
+
+                            <small class="text-muted">
+                                Submitted: {{ membership.created_at|date:"d/m/Y" }}
+                            </small>
+
+                            <div class="mt-3 d-flex gap-2">
+                                <a href="{% url 'clubs:club_detail' membership.club.slug %}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    View Club
+                                </a>
+                                {% if membership.status != "LEFT" %}
+                                <form method="post"
+                                      action="{% url 'memberships:delete_membership_request' membership.pk %}"
+                                      onsubmit="return confirm('{% if membership.status == 'APPROVED' %}Leave this club?{% else %}Delete your membership request?{% endif %}')">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="return_to"
+                                           value="my_memberships">
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-sm">
+                                        {% if membership.status == "APPROVED" %}
+                                            Leave Club
+                                        {% else %}
+                                            Delete Request
+                                        {% endif %}
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            You haven't submitted any membership requests yet.
+        </div>
+
+        <a href="{% url 'clubs:discover_clubs' %}"
+           class="btn btn-primary">
+            Discover Clubs
+        </a>
+    {% endif %}
+
+</div>
+{% endblock %}

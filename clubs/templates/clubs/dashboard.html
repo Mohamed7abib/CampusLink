@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}{{ club.name }} Dashboard | CampusLink{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">{{ club.name }} Dashboard</h1>
+            <p class="text-muted mb-0">Manage your club profile, bureau, and posts.</p>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body">
+                <div class="text-muted small">Approved members</div><div class="h3 mb-0">{{ member_count }}</div>
+            </div></div></div>
+            <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body">
+                <div class="text-muted small">Pending membership requests</div><div class="h3 mb-0">{{ pending_membership_count }}</div>
+            </div></div></div>
+            <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body">
+                <div class="text-muted small">Departments</div><div class="h3 mb-0">{{ club.departments.count }}</div>
+            </div></div></div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'clubs:club_detail' club.slug %}"
+               class="btn btn-outline-primary">View Club</a>
+            <a href="{% url 'memberships:manage_membership_requests' club.slug %}"
+               class="btn btn-primary">Membership Requests</a>
+        </div>
+    </div>
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6"><section class="card border-0 shadow-sm h-100"><div class="card-body">
+            <h2 class="h5">Members by department</h2>
+            {% for item in members_by_department %}
+                <div class="d-flex justify-content-between border-bottom py-2"><span>{{ item.department__name|default:"Unassigned" }}</span><strong>{{ item.total }}</strong></div>
+            {% empty %}<p class="text-muted mb-0">No approved members yet.</p>{% endfor %}
+        </div></section></div>
+        <div class="col-lg-6"><section class="card border-0 shadow-sm h-100"><div class="card-body">
+            <h2 class="h5">Recent membership activity</h2>
+            {% for item in recent_membership_activity %}
+                <div class="border-bottom py-2 small"><strong>{{ item.student.get_full_name|default:item.student.username }}</strong> · {{ item.get_status_display }}<br><span class="text-muted">{{ item.updated_at|date:"M j, Y, g:i a" }}</span></div>
+            {% empty %}<p class="text-muted mb-0">No membership activity yet.</p>{% endfor %}
+        </div></section></div>
+    </div>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h2 class="h4 mb-3">Club Profile</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ bureau_formset.management_form }}
+                {{ department_formset.management_form }}
+                {% if settings_form.non_field_errors %}
+                    <div class="alert alert-danger">{{ settings_form.non_field_errors }}</div>
+                {% endif %}
+                {% for field in settings_form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"
+                               for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <hr class="my-4">
+                <h3 class="h5 mb-3">Bureau Members</h3>
+                {{ bureau_formset.non_form_errors }}
+                {% for member in bureau_formset %}
+                    <div class="border rounded p-3 mb-3">
+                        {% for hidden in member.hidden_fields %}{{ hidden }}{% endfor %}
+                        {% for field in member.visible_fields %}
+                            {% if field.name != "DELETE" %}
+                                <div class="mb-2">
+                                    <label class="form-label"
+                                           for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                        {% if member.instance.pk %}
+                            <div class="form-check">
+                                {{ member.DELETE }}
+                                <label class="form-check-label"
+                                       for="{{ member.DELETE.id_for_label }}">
+                                    Remove this bureau member
+                                </label>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <p class="form-text">
+                    Add a bureau member by filling in the empty fields above.
+                    Leave them blank to skip.
+                </p>
+
+                <hr class="my-4">
+                <h3 class="h5 mb-3">Departments</h3>
+                {{ department_formset.non_form_errors }}
+                {% for department in department_formset %}
+                    <div class="border rounded p-3 mb-3">
+                        {% for hidden in department.hidden_fields %}{{ hidden }}{% endfor %}
+                        {% for field in department.visible_fields %}
+                            {% if field.name != "DELETE" %}
+                                <div class="mb-2">
+                                    <label class="form-label"
+                                           for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                        {% if department.instance.pk %}
+                            <div class="form-check">
+                                {{ department.DELETE }}
+                                <label class="form-check-label"
+                                       for="{{ department.DELETE.id_for_label }}">
+                                    Remove this department
+                                </label>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <p class="form-text">
+                    Add a department by filling in the empty fields above.
+                    Members will select from these departments when applying.
+                </p>
+                <button type="submit" class="btn btn-primary">
+                    Save Club Profile
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h2 class="h4 mb-3">Publish a Post</h2>
+            <form method="post" action="{% url 'clubs:create_post' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    {{ post_form.content }}
+                    {% for error in post_form.content.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    Publish Post
+                </button>
+            </form>
+        </div>
+    </section>
+    <section class="card border-0 shadow-sm mt-4">
+        <div class="card-body p-4">
+            <h2 class="h4 mb-3">Notifications</h2>
+            {% for notification in recent_notifications %}
+                <div class="border-bottom py-2">
+                    <strong>{{ notification.title }}</strong>
+                    <p class="mb-1 text-muted">{{ notification.message }}</p>
+                    <small class="text-muted">{{ notification.created_at|date:"M j, Y" }}</small>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">No notifications yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}

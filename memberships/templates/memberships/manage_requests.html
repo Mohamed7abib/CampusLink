@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Membership Requests | {{ club.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">Membership Requests</h1>
+            <p class="text-muted mb-0">{{ club.name }}</p>
+        </div>
+        <form method="get" class="card border-0 shadow-sm p-3 mb-4">
+            <div class="row g-2">
+                <div class="col-md-4"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search students"></div>
+                <div class="col-md-3"><select class="form-select" name="status">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select></div>
+                <div class="col-md-3"><select class="form-select" name="department">
+                    <option value="">All departments</option>
+                    {% for department in departments %}<option value="{{ department.pk }}" {% if selected_department == department.pk|stringformat:"s" %}selected{% endif %}>{{ department.name }}</option>{% endfor %}
+                </select></div>
+                <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
+            </div>
+        </form>
+        <a href="{% url 'clubs:club_detail' club.slug %}"
+           class="btn btn-outline-secondary">
+            Back to Club
+        </a>
+    </div>
+
+    {% for membership_request in membership_requests %}
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <h5 class="mb-1">
+                            {{ membership_request.first_name|default:membership_request.student.first_name }}
+                            {{ membership_request.last_name|default:membership_request.student.last_name }}
+                        </h5>
+                        <p class="text-muted mb-2">
+                            {{ membership_request.email|default:membership_request.student.email }}
+                            {% if membership_request.phone or membership_request.student.phone %}
+                                · {{ membership_request.phone|default:membership_request.student.phone }}
+                            {% endif %}
+                        </p>
+                        <dl class="row small">
+                            <dt class="col-sm-4">Department</dt>
+                            <dd class="col-sm-8">{{ membership_request.department.name|default:"Not selected" }}</dd>
+                            <dt class="col-sm-4">Introduction</dt>
+                            <dd class="col-sm-8">{{ membership_request.introduction|default:"Not provided." }}</dd>
+                            <dt class="col-sm-4">Motivation</dt>
+                            <dd class="col-sm-8">{{ membership_request.motivation|default:"Not provided." }}</dd>
+                            <dt class="col-sm-4">Department choice</dt>
+                            <dd class="col-sm-8">{{ membership_request.department_reason|default:"Not provided." }}</dd>
+                            <dt class="col-sm-4">Availability</dt>
+                            <dd class="col-sm-8">{{ membership_request.availability|default:"Not provided." }}/5</dd>
+                            {% if membership_request.additional_comments %}
+                                <dt class="col-sm-4">Additional comments</dt>
+                                <dd class="col-sm-8">{{ membership_request.additional_comments }}</dd>
+                            {% endif %}
+                        </dl>
+                        <span class="badge
+                            {% if membership_request.status == 'PENDING' %}bg-warning text-dark
+                            {% elif membership_request.status == 'APPROVED' %}bg-success
+                            {% else %}bg-danger{% endif %}">
+                            {{ membership_request.get_status_display }}
+                        </span>
+                    </div>
+
+                    {% if membership_request.status == "PENDING" %}
+                        <div class="d-flex gap-2">
+                            <form method="post"
+                                  action="{% url 'memberships:review_membership_request' club.slug membership_request.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="approve">
+                                <input type="hidden" name="department" value="{{ membership_request.department_id|default:'' }}">
+                                <textarea name="admin_notes" class="form-control form-control-sm mb-2" placeholder="Internal notes (optional)"></textarea>
+                                <button type="submit" class="btn btn-success">
+                                    Accept
+                                </button>
+                            </form>
+                            <form method="post"
+                                  action="{% url 'memberships:review_membership_request' club.slug membership_request.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="reject">
+                                <textarea name="admin_notes" class="form-control form-control-sm mb-2" placeholder="Reason or internal notes (optional)"></textarea>
+                                <button type="submit" class="btn btn-outline-danger">
+                                    Reject
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="alert alert-info">
+            This club has no membership requests yet.
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

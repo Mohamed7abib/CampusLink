@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+
+{% block title %}CampusLink | Home{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    {% if user.is_authenticated and user.role == "STUDENT" %}
+        <section class="p-4 p-md-5 bg-white rounded-4 shadow-sm mb-4">
+            <p class="text-primary fw-semibold mb-2">Your campus community</p>
+            <h1 class="fw-bold">Welcome, {{ user.first_name|default:user.username }}</h1>
+            <p class="text-muted fs-5 mb-0">Connect. Discover. Participate.</p>
+        </section>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Following</h2>
+            <a href="{% url 'clubs:feed' %}" class="btn btn-outline-primary btn-sm">Community feed</a>
+        </div>
+        <div class="row g-3 mb-5">
+            {% for club in followed_clubs %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                        <span class="badge text-bg-primary mb-2">{{ club.category }}</span>
+                        <h3 class="h5">{{ club.name }}</h3>
+                        <p class="text-muted">{{ club.description|truncatewords:18 }}</p>
+                        <a href="{% url 'clubs:club_detail' club.slug %}" class="btn btn-sm btn-outline-primary">View club</a>
+                    </div></div>
+                </div>
+            {% empty %}
+                <div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body text-center py-4">
+                    <p class="text-muted mb-2">You are not following any clubs yet.</p>
+                    <a href="{% url 'clubs:discover_clubs' %}" class="btn btn-primary">Discover clubs</a>
+                </div></div></div>
+            {% endfor %}
+        </div>
+
+        <h2 class="h4 mb-3">Recommended for you</h2>
+        <div class="row g-3 mb-5">
+            {% for club in recommended_clubs %}
+                <div class="col-md-6 col-lg-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+                    <span class="badge text-bg-light mb-2">{{ club.category }}</span>
+                    <h3 class="h5">{{ club.name }}</h3>
+                    <p class="text-muted">{{ club.description|truncatewords:15 }}</p>
+                    <a href="{% url 'clubs:club_detail' club.slug %}" class="btn btn-sm btn-primary">Explore</a>
+                </div></div></div>
+            {% empty %}
+                <p class="text-muted">No recommendations are available yet.</p>
+            {% endfor %}
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7"><section class="card border-0 shadow-sm h-100"><div class="card-body">
+                <h2 class="h5">Recent notifications</h2>
+                {% for notification in notifications %}
+                    <div class="border-bottom py-2"><strong>{{ notification.title }}</strong><p class="small text-muted mb-0">{{ notification.message }}</p></div>
+                {% empty %}<p class="text-muted mb-0">No recent club updates.</p>{% endfor %}
+            </div></section></div>
+            <div class="col-lg-5"><section class="card border-0 shadow-sm h-100"><div class="card-body">
+                <h2 class="h5">My club applications</h2>
+                {% for application in club_applications %}
+                    <div class="d-flex justify-content-between border-bottom py-2"><span>{{ application.name }}</span><span class="badge text-bg-secondary">{{ application.get_status_display }}</span></div>
+                {% empty %}<p class="text-muted mb-0">No club applications.</p>{% endfor %}
+            </div></section></div>
+        </div>
+        <section class="card border-0 shadow-sm mt-4"><div class="card-body">
+            <h2 class="h5">My memberships</h2>
+            <div class="row g-2">
+                {% for membership in memberships %}
+                    <div class="col-md-6"><div class="border rounded p-2 d-flex justify-content-between">
+                        <span>{{ membership.club.name }}{% if membership.department %}<small class="d-block text-muted">{{ membership.department.name }}</small>{% endif %}</span>
+                        <span class="badge text-bg-secondary align-self-start">{{ membership.get_status_display }}</span>
+                    </div></div>
+                {% empty %}<p class="text-muted mb-0">You have no membership requests yet.</p>{% endfor %}
+            </div>
+        </div></section>
+    {% else %}
+        <section class="p-5 bg-white rounded-4 shadow-sm">
+            <h1 class="fw-bold">Welcome to CampusLink</h1>
+            <p class="text-muted fs-5">Connect. Discover. Participate.</p>
+            <p>Discover university clubs, participate in events, and connect with your campus community.</p>
+            <a href="{% url 'clubs:discover_clubs' %}" class="btn btn-primary">Discover clubs</a>
+        </section>
+    {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,284 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ club.name }} | CampusLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="card shadow-sm border-0 p-4 mb-4">
+
+        <div class="d-flex align-items-center gap-4">
+
+            {% if club.logo %}
+                <img src="{{ club.logo.url }}"
+                     width="100" height="100" class="rounded"
+                     style="object-fit:cover" alt="{{ club.name }} logo">
+            {% elif club.logo_url %}
+                <img src="{{ club.logo_url }}"
+                     width="100"
+                     height="100"
+                     class="rounded"
+                     style="object-fit:cover"
+                     alt="{{ club.name }} logo">
+            {% endif %}
+
+            <div>
+                <h1 class="fw-bold">{{ club.name }}</h1>
+
+                <span class="badge bg-primary">
+                    {{ club.category }}
+                </span>
+
+                <p class="text-muted mt-2 mb-0">
+                    {{ club.description }}
+                </p>
+                {% if user.is_authenticated and user.role == "STUDENT" %}
+                    <form method="post" action="{% url 'clubs:toggle_follow' club.slug %}" class="mt-3">
+                        {% csrf_token %}
+                        <button class="btn {% if is_following %}btn-primary{% else %}btn-outline-primary{% endif %}" type="submit">
+                            {% if is_following %}Following{% else %}Follow club{% endif %}
+                        </button>
+                        <span class="small text-muted ms-2">{{ follower_count }} follower{{ follower_count|pluralize }}</span>
+                    </form>
+                {% endif %}
+                {% if club.cover_image %}
+                    <img src="{{ club.cover_image.url }}" class="img-fluid rounded mt-3"
+                         alt="{{ club.name }} cover image">
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm p-4 h-100">
+
+                <h4 class="mb-3">Club Information</h4>
+
+                <p>
+                    <strong>President:</strong>
+                    {{ club.president_name }}
+                </p>
+                {% if club.objectives %}
+                    <p><strong>Objectives:</strong> {{ club.objectives }}</p>
+                {% endif %}
+                {% if club.activities %}
+                    <p><strong>Activities:</strong> {{ club.activities }}</p>
+                {% endif %}
+
+                <p>
+                    <strong>Email:</strong>
+                    {{ club.official_email }}
+                </p>
+
+                <p>
+                    <strong>Phone:</strong>
+                    {{ club.phone|default:"Not provided" }}
+                </p>
+
+                {% if club.website %}
+                    <p>
+                        <strong>Website:</strong>
+                        <a href="{{ club.website }}" target="_blank"
+                           rel="noopener noreferrer">
+                            Visit Website
+                        </a>
+                    </p>
+                {% endif %}
+
+                {% if user.is_authenticated and user.role == "STUDENT" %}
+                    {% if membership_request %}
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="badge
+                                {% if membership_request.status == 'PENDING' %}bg-warning text-dark
+                                {% elif membership_request.status == 'APPROVED' %}bg-success
+                                {% else %}bg-danger{% endif %}">
+                                {% if membership_request.status == "PENDING" %}
+                                    Request already submitted
+                                {% elif membership_request.status == "APPROVED" %}
+                                    You are a member
+                                {% else %}
+                                    Request rejected
+                                {% endif %}
+                            </span>
+                            <form method="post"
+                                  action="{% url 'memberships:delete_membership_request' membership_request.pk %}"
+                                  onsubmit="return confirm('{% if membership_request.status == 'APPROVED' %}Leave this club?{% else %}Delete your membership request?{% endif %}')">
+                                {% csrf_token %}
+                                <input type="hidden" name="return_to" value="club">
+                                <button type="submit"
+                                        class="btn btn-outline-danger btn-sm">
+                                    {% if membership_request.status == "APPROVED" %}
+                                        Leave Club
+                                    {% else %}
+                                        Delete Request
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'memberships:join_club' club.slug %}"
+                           class="btn btn-primary">
+                            Join Club
+                        </a>
+                    {% endif %}
+                {% elif not user.is_authenticated %}
+                    <a href="{% url 'login' %}" class="btn btn-primary">
+                        Login to Join
+                    </a>
+                {% endif %}
+
+                {% if can_manage_memberships %}
+                    <a href="{% url 'memberships:manage_membership_requests' club.slug %}"
+                       class="btn btn-outline-primary mt-3">
+                        Manage Membership Requests
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm p-4 h-100">
+
+                <h4 class="mb-3">Club Departments</h4>
+
+                {% for department in club.departments.all %}
+
+                    <div class="border-bottom py-2">
+                        <h6>{{ department.name }}</h6>
+
+                        <p class="text-muted mb-1">
+                            {{ department.description }}
+                        </p>
+                    </div>
+
+                {% empty %}
+
+                    <p class="text-muted">
+                        No departments available.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <div class="col-12">
+
+            <div class="card border-0 shadow-sm p-4">
+
+                <h4 class="mb-3">Bureau Members</h4>
+
+                <div class="row">
+
+                    {% for member in club.bureau_members.all %}
+
+                        <div class="col-md-4 mb-3">
+
+                            <div class="border rounded p-3">
+
+                                <h6 class="fw-bold">
+                                    {{ member.full_name }}
+                                </h6>
+
+                                <span class="text-primary">
+                                    {{ member.role }}
+                                </span>
+
+                                {% if member.email %}
+                                    <p class="small text-muted mb-0 mt-2">
+                                        {{ member.email }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="text-muted">
+                            No bureau members available.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <section class="mt-5">
+        <h2 class="h3 fw-bold mb-3">Club Posts</h2>
+        {% for post in posts %}
+            <article class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <p class="mb-2" style="white-space: pre-line">{{ post.content }}</p>
+                    <small class="text-muted">
+                        {{ post.created_at|date:"M j, Y, g:i a" }}
+                    </small>
+
+                    <div class="d-flex align-items-center gap-3 mt-3">
+                        {% if user.is_authenticated and user.role != "CLUB" %}
+                            <form method="post"
+                                  action="{% url 'clubs:toggle_post_like' post.pk %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-sm {% if post.user_has_liked %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                                    {% if post.user_has_liked %}Liked{% else %}Like{% endif %}
+                                </button>
+                            </form>
+                        {% endif %}
+                        <span class="text-muted small">
+                            {{ post.like_count }} like{{ post.like_count|pluralize }}
+                        </span>
+                    </div>
+
+                    <div class="border-top mt-3 pt-3">
+                        {% for comment in post.comments.all %}
+                            <p class="small mb-2">
+                                <strong>{{ comment.user.get_full_name|default:comment.user.username }}</strong>
+                                {{ comment.content }}
+                            </p>
+                        {% endfor %}
+
+                        {% if user.is_authenticated and user.role != "CLUB" %}
+                            <form method="post"
+                                  action="{% url 'clubs:add_post_comment' post.pk %}"
+                                  class="d-flex gap-2 mt-3">
+                                {% csrf_token %}
+                                <input type="text" name="content"
+                                       class="form-control"
+                                       maxlength="2000"
+                                       placeholder="Write a comment..."
+                                       required>
+                                <button class="btn btn-outline-primary"
+                                        type="submit">Comment</button>
+                            </form>
+                        {% elif not user.is_authenticated %}
+                            <a href="{% url 'login' %}" class="small">
+                                Login to like or comment
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <p class="text-muted">This club has not shared any posts yet.</p>
+        {% endfor %}
+    </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My profile | CampusLink{% endblock %}
+{% block content %}
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-1">My profile</h1>
+                    <p class="text-muted mb-0">
+                        {{ request.user.get_role_display }}
+                        {% if request.user.is_verified %}
+                            <span class="badge text-bg-success ms-2">Email verified</span>
+                        {% else %}
+                            <span class="badge text-bg-warning ms-2">Email not verified</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="small text-danger">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                        <button class="btn btn-primary" type="submit">Save changes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script>
+    document.querySelectorAll("input").forEach((element) => element.classList.add("form-control"));
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Email verification | CampusLink{% endblock %}
+{% block content %}
+<main class="container py-5">
+    <div class="card border-0 shadow-sm mx-auto p-4 text-center" style="max-width: 560px;">
+        {% if verified %}
+            <h1 class="h3 text-success">Email verified</h1>
+            <p class="text-muted">Your CampusLink email address is verified.</p>
+            <a class="btn btn-primary" href="{% url 'home' %}">Continue</a>
+        {% else %}
+            <h1 class="h3 text-danger">Verification link expired</h1>
+            <p class="text-muted">This verification link is invalid or has already expired.</p>
+            <a class="btn btn-outline-primary" href="{% url 'profile' %}">Open profile</a>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}
