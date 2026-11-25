@@ -234,6 +234,7 @@
                     <p class="mb-2" style="white-space: pre-line">{{ post.content }}</p>
                     <small class="text-muted">
                         {{ post.created_at|date:"M j, Y, g:i a" }}
+                        {% if post.is_edited %}<span class="ms-2 badge text-bg-light">Edited</span>{% endif %}
                     </small>
 
                     <div class="d-flex align-items-center gap-3 mt-3">
@@ -250,6 +251,15 @@
                         <span class="text-muted small">
                             {{ post.like_count }} like{{ post.like_count|pluralize }}
                         </span>
+                        {% if can_manage_memberships %}
+                        <div class="ms-auto btn-group btn-group-sm">
+                            <a href="{% url 'clubs:edit_post' post.pk %}" class="btn btn-outline-secondary">Edit</a>
+                            <form method="post" action="{% url 'clubs:delete_post' post.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Delete this post?')">Delete</button>
+                            </form>
+                        </div>
+                        {% endif %}
                     </div>
 
                     <div class="border-top mt-3 pt-3">

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}{{ campaign.title }} | {{ campaign.club.name }}{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'clubs:discover_clubs' %}">Discover Clubs</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'clubs:club_detail' campaign.club.slug %}">{{ campaign.club.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ campaign.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                {% if campaign.poster_image %}
+                <img src="{{ campaign.poster_image.url }}" alt="{{ campaign.title }}" class="card-img-top" style="max-height: 400px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <span class="badge text-bg-primary">Promoted</span>
+                        <span class="badge text-bg-secondary">{{ campaign.club.category }}</span>
+                        <span class="badge {% if campaign.status == 'PUBLISHED' %}text-bg-success{% else %}text-bg-light{% endif %}">{{ campaign.get_status_display }}</span>
+                    </div>
+                    <h1 class="h2 fw-bold mb-3">{{ campaign.title }}</h1>
+                    <div class="text-muted mb-4">{{ campaign.description }}</div>
+
+                    {% if campaign.start_at or campaign.end_at %}
+                    <div class="d-flex flex-wrap gap-3 text-muted mb-4 border-top pt-3">
+                        {% if campaign.start_at %}
+                        <span><i class="bi bi-calendar-event me-1"></i> Starts: {{ campaign.start_at|date:"F j, Y, g:i a" }}</span>
+                        {% endif %}
+                        {% if campaign.end_at %}
+                        <span><i class="bi bi-calendar-x me-1"></i> Ends: {{ campaign.end_at|date:"F j, Y, g:i a" }}</span>
+                        {% endif %}
+                        {% if campaign.category %}
+                        <span><i class="bi bi-tag me-1"></i> {{ campaign.category }}</span>
+                        {% endif %}
+                        {% if campaign.target_audience %}
+                        <span><i class="bi bi-people me-1"></i> {{ campaign.target_audience }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if campaign.call_to_action and campaign.destination_url %}
+                    <a href="{{ campaign.destination_url }}" class="btn btn-primary btn-lg" target="_blank" rel="noopener">
+                        {{ campaign.call_to_action }}
+                    </a>
+                    {% elif campaign.call_to_action %}
+                    <button class="btn btn-primary btn-lg" disabled>{{ campaign.call_to_action }}</button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">About the Club</h2>
+                    <div class="d-flex align-items-center gap-3">
+                        {% if campaign.club.logo %}
+                        <img src="{{ campaign.club.logo.url }}" alt="{{ campaign.club.name }}" class="rounded" style="width: 60px; height: 60px; object-fit: cover;">
+                        {% else %}
+                        <div class="bg-primary text-white rounded d-flex align-items-center justify-content-center fw-bold" style="width: 60px; height: 60px; font-size: 1.5rem;">{{ campaign.club.name|first }}</div>
+                        {% endif %}
+                        <div>
+                            <h3 class="h6 mb-1">{{ campaign.club.name }}</h3>
+                            <p class="text-muted mb-0 small">{{ campaign.club.description|truncatewords:20 }}</p>
+                        </div>
+                    </div>
+                    <a href="{% url 'clubs:club_detail' campaign.club.slug %}" class="btn btn-sm btn-outline-primary mt-3">View Club Profile</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Campaign Details</h2>
+                    <dl class="row mb-0">
+                        {% if campaign.category %}
+                        <dt class="col-sm-4 text-muted small">Category</dt>
+                        <dd class="col-sm-8">{{ campaign.category }}</dd>
+                        {% endif %}
+                        {% if campaign.target_audience %}
+                        <dt class="col-sm-4 text-muted small">Target Audience</dt>
+                        <dd class="col-sm-8">{{ campaign.target_audience }}</dd>
+                        {% endif %}
+                        {% if campaign.start_at %}
+                        <dt class="col-sm-4 text-muted small">Starts</dt>
+                        <dd class="col-sm-8">{{ campaign.start_at|date:"M j, Y, g:i a" }}</dd>
+                        {% endif %}
+                        {% if campaign.end_at %}
+                        <dt class="col-sm-4 text-muted small">Ends</dt>
+                        <dd class="col-sm-8">{{ campaign.end_at|date:"M j, Y, g:i a" }}</dd>
+                        {% endif %}
+                        <dt class="col-sm-4 text-muted small">Status</dt>
+                        <dd class="col-sm-8"><span class="badge {% if campaign.status == 'PUBLISHED' %}text-bg-success{% else %}text-bg-light{% endif %}">{{ campaign.get_status_display }}</span></dd>
+                        <dt class="col-sm-4 text-muted small">Published</dt>
+                        <dd class="col-sm-8">{{ campaign.created_at|date:"M j, Y" }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

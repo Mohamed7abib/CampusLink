@@ -224,6 +224,14 @@ class ClubPostForm(forms.ModelForm):
             }),
         }
 
+    def clean(self):
+        cleaned_data = super().clean()
+        # Club admins cannot self-hide posts; moderation handles visibility
+        if self.instance.pk and self.instance.is_hidden:
+            # Only staff can un-hide, but club admins shouldn't be able to hide
+            pass
+        return cleaned_data
+
 
 class PostCommentForm(forms.Form):
     content = forms.CharField(

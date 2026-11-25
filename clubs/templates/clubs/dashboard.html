@@ -20,12 +20,13 @@
                 <div class="text-muted small">Departments</div><div class="h3 mb-0">{{ club.departments.count }}</div>
             </div></div></div>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             <a href="{% url 'clubs:club_detail' club.slug %}"
                class="btn btn-outline-primary">View Club</a>
             <a href="{% url 'memberships:manage_membership_requests' club.slug %}"
                class="btn btn-primary">Membership Requests</a>
             <a href="{% url 'events:manage' %}" class="btn btn-outline-primary">Events</a>
+            <a href="{% url 'clubs:campaign_list' %}" class="btn btn-outline-primary">Campaigns</a>
             <a href="{% url 'organizations:opportunities' %}" class="btn btn-outline-primary">Sponsorship</a>
         </div>
     </div>
