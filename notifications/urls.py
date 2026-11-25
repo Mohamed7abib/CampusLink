@@ -12,4 +12,5 @@ urlpatterns = [
         name="mark_read",
     ),
     path("read-all/", views.mark_all_notifications_read, name="mark_all_read"),
+    path("preferences/", views.notification_preferences, name="preferences"),
 ]

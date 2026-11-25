@@ -2,6 +2,37 @@ from django.conf import settings
 from django.db import models
 
 
+class NotificationPreference(models.Model):
+
+    class Category(models.TextChoices):
+        CLUB_APPLICATION = "CLUB_APPLICATION", "Club application"
+        MEMBERSHIP = "MEMBERSHIP", "Membership"
+        EVENT = "EVENT", "Event"
+        CLUB_ANNOUNCEMENT = "CLUB_ANNOUNCEMENT", "Club announcement"
+        CAMPAIGN = "CAMPAIGN", "Advertising campaign"
+        PARTNERSHIP = "PARTNERSHIP", "Partnership request"
+        MODERATION = "MODERATION", "Content moderation"
+        MESSAGE = "MESSAGE", "Message"
+        ACCOUNT = "ACCOUNT", "Account status"
+        CONTENT_MODERATION = "CONTENT_MODERATION", "Content moderation"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notification_preferences",
+    )
+    category = models.CharField(max_length=30, choices=Category.choices)
+    enabled = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["category"]
+        unique_together = [["user", "category"]]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.get_category_display()}"
+
+
 class Notification(models.Model):
     class Type(models.TextChoices):
         CLUB_APPLICATION_SUBMITTED = (

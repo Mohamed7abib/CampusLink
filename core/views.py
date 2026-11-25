@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET
 
 from clubs.models import Club, ClubFollow
 from memberships.models import MembershipRequest
-from notifications.models import Notification
+from notifications.models import Notification, NotificationPreference
 from events.models import Event, EventRegistration
 
 logger = logging.getLogger("campuslink")
