@@ -1,3 +1,8 @@
 from django.test import TestCase
 
-# Create your tests here.
+
+class CoreTests(TestCase):
+    def test_health_check_reports_database_status(self):
+        response = self.client.get("/health/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})

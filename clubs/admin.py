@@ -22,6 +22,7 @@ from .models import (
     ClubNotification,
     ClubFollow,
 )
+from notifications.services import notify_application_status
 
 
 def _send_club_account_invitation(request, club):
@@ -236,6 +237,7 @@ class ClubApplicationAdmin(admin.ModelAdmin):
         application.status = status
         application.reviewed_by = request.user
         application.save(update_fields=["status", "reviewed_by", "updated_at"])
+        notify_application_status(application, status)
 
     def _can_review(self, application, request):
         return (
@@ -271,6 +273,7 @@ class ClubApplicationAdmin(admin.ModelAdmin):
                 status=obj.status,
                 notes=obj.admin_notes,
             )
+            notify_application_status(obj, obj.status)
 
     @admin.action(description="Approve selected applications")
     def approve_applications(self, request, queryset):

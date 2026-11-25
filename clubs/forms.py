@@ -10,6 +10,7 @@ from .models import (
     ClubDepartment,
     ClubPost,
     Department,
+    AdvertisingCampaign,
 )
 
 
@@ -233,3 +234,81 @@ class PostCommentForm(forms.Form):
             "placeholder": "Write a comment...",
         }),
     )
+
+
+class CampaignForm(forms.ModelForm):
+    class Meta:
+        model = AdvertisingCampaign
+        fields = [
+            "title",
+            "description",
+            "poster_image",
+            "call_to_action",
+            "destination_url",
+            "category",
+            "target_audience",
+            "start_at",
+            "end_at",
+            "status",
+        ]
+        widgets = {
+            "title": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Campaign title"
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+                "placeholder": "Describe the campaign..."
+            }),
+            "call_to_action": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "e.g. Join now, Learn more"
+            }),
+            "destination_url": forms.URLInput(attrs={
+                "class": "form-control",
+                "placeholder": "https://example.com"
+            }),
+            "category": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "e.g. Workshop, Recruitment"
+            }),
+            "target_audience": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "e.g. All students, CS department"
+            }),
+            "start_at": forms.DateTimeInput(attrs={
+                "class": "form-control",
+                "type": "datetime-local"
+            }),
+            "end_at": forms.DateTimeInput(attrs={
+                "class": "form-control",
+                "type": "datetime-local"
+            }),
+            "poster_image": forms.ClearableFileInput(attrs={
+                "class": "form-control"
+            }),
+            "status": forms.Select(attrs={"class": "form-select"}),
+        }
+
+    def clean_status(self):
+        status = self.cleaned_data["status"]
+        if self.instance.pk and self.instance.status not in (
+            AdvertisingCampaign.Status.DRAFT,
+            AdvertisingCampaign.Status.CHANGES_REQUESTED,
+        ):
+            return self.instance.status
+        if status not in (
+            AdvertisingCampaign.Status.DRAFT,
+            AdvertisingCampaign.Status.CHANGES_REQUESTED,
+        ):
+            return AdvertisingCampaign.Status.DRAFT
+        return status
+
+    def clean_poster_image(self):
+        poster = self.cleaned_data.get("poster_image")
+        if poster:
+            # Use the existing validation function
+            from .forms import _validate_image_upload
+            return _validate_image_upload(poster, "image file")
+        return poster

@@ -1,6 +1,7 @@
 
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.core.exceptions import PermissionDenied
 from .models import User
 
 
@@ -44,6 +45,29 @@ class UserAdmin(BaseUserAdmin):
             )
         }),
     )
+
+    def get_readonly_fields(self, request, obj=None):
+        readonly = set(super().get_readonly_fields(request, obj))
+        if not request.user.is_superuser:
+            readonly.update({"role", "is_staff", "is_superuser", "groups", "user_permissions"})
+        return tuple(readonly)
+
+    def save_model(self, request, obj, form, change):
+        if change:
+            previous = type(obj).objects.get(pk=obj.pk)
+            if previous.is_superuser and not request.user.is_superuser:
+                raise PermissionDenied("Superuser accounts are protected.")
+            if not request.user.is_superuser and any(
+                getattr(previous, field) != getattr(obj, field)
+                for field in ("role", "is_staff", "is_superuser")
+            ):
+                raise PermissionDenied("Only a superuser may change privileged account fields.")
+        super().save_model(request, obj, form, change)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj and obj.is_superuser and not request.user.is_superuser:
+            return False
+        return super().has_delete_permission(request, obj)
 
 
 admin.site.site_header = "CampusLink Administration"

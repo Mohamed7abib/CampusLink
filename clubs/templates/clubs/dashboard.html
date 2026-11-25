@@ -25,8 +25,26 @@
                class="btn btn-outline-primary">View Club</a>
             <a href="{% url 'memberships:manage_membership_requests' club.slug %}"
                class="btn btn-primary">Membership Requests</a>
+            <a href="{% url 'events:manage' %}" class="btn btn-outline-primary">Events</a>
+            <a href="{% url 'organizations:opportunities' %}" class="btn btn-outline-primary">Sponsorship</a>
         </div>
     </div>
+    <section class="card border-0 shadow-sm mb-4"><div class="card-body">
+        <h2 class="h5">Sponsorship</h2>
+        <p class="text-muted">{{ available_sponsorship_count }} open opportunities. Track your club's proposals below.</p>
+        <a href="{% url 'organizations:opportunities' %}" class="btn btn-sm btn-primary">Browse opportunities</a>
+        <a href="{% url 'organizations:my_applications' %}" class="btn btn-sm btn-outline-primary">My applications</a>
+        <a href="{% url 'organizations:partnerships' %}" class="btn btn-sm btn-outline-primary">Partnership requests</a>
+        {% for application in sponsorship_applications %}<div class="border-bottom py-2"><a href="{% url 'organizations:application_detail' application.pk %}">{{ application.opportunity.title }}</a><span class="badge text-bg-secondary float-end">{{ application.get_status_display }}</span></div>{% empty %}<p class="small text-muted mt-3 mb-0">No sponsorship applications yet.</p>{% endfor %}
+    </div></section>
+    <section class="card border-0 shadow-sm mb-4"><div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Event overview</h2>
+            <a href="{% url 'events:create' %}" class="btn btn-sm btn-primary">Create event</a>
+        </div>
+        <div class="row g-3 mb-3"><div class="col-md-6"><div class="border rounded p-3"><span class="text-muted small">Events created</span><div class="h4 mb-0">{{ event_count }}</div></div></div><div class="col-md-6"><div class="border rounded p-3"><span class="text-muted small">Active registrations</span><div class="h4 mb-0">{{ event_registration_count }}</div></div></div></div>
+        {% for event in recent_events %}<div class="border-bottom py-2 d-flex justify-content-between"><span><a href="{% url 'events:edit' event.pk %}">{{ event.title }}</a><small class="d-block text-muted">{{ event.start_at|date:"M j, Y, g:i a" }}</small></span><span class="badge text-bg-secondary">{{ event.get_status_display }}</span></div>{% empty %}<p class="text-muted mb-0">No events created yet.</p>{% endfor %}
+    </div></section>
     <div class="row g-4 mb-4">
         <div class="col-lg-6"><section class="card border-0 shadow-sm h-100"><div class="card-body">
             <h2 class="h5">Members by department</h2>

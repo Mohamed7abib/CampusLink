@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ organization.name }} Dashboard | CampusLink{% endblock %}
+{% block content %}
+<main class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="h2">{{ organization.name }} Dashboard</h1><p class="text-muted mb-0">Profile completion: {{ organization.completion_percentage }}%</p></div><a class="btn btn-outline-primary" href="{% url 'organizations:profile' organization.slug %}">Public profile</a></div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Published opportunities</small><div class="h3">{{ published_opportunities }}</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Total applications</small><div class="h3">{{ total_applications }}</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Pending applications</small><div class="h3">{{ pending_applications }}</div></div></div></div>
+  </div>
+  <div class="d-flex gap-2 mb-4"><a class="btn btn-primary" href="{% url 'organizations:opportunities' %}">Discover opportunities</a>{% if organization.organization_type == "SPONSOR" %}<a class="btn btn-outline-primary" href="{% url 'organizations:manage_opportunities' %}">Manage opportunities</a>{% endif %}<a class="btn btn-outline-primary" href="{% url 'organizations:partnerships' %}">Partnerships</a></div>
+  <div class="row g-4">
+    <div class="col-lg-7"><section class="card border-0 shadow-sm"><div class="card-body"><h2 class="h5">Organization profile</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-primary">Save profile</button></form></div></section></div>
+    <div class="col-lg-5"><section class="card border-0 shadow-sm mb-4"><div class="card-body"><h2 class="h5">Recent applications</h2>{% for item in recent_applications %}<a class="d-block border-bottom py-2 text-decoration-none" href="{% url 'organizations:application_detail' item.pk %}">{{ item.club.name }}<small class="d-block text-muted">{{ item.get_status_display }}</small></a>{% empty %}<p class="text-muted mb-0">No applications yet.</p>{% endfor %}</div></section><section class="card border-0 shadow-sm"><div class="card-body"><h2 class="h5">Partnership requests</h2><p class="mb-1">Received: {{ received_requests|length }}</p><p class="mb-0">Accepted: {{ accepted_partnerships }}</p><a href="{% url 'organizations:partnerships' %}">View requests</a></div></section></div>
+  </div>
+</main>
+{% endblock %}

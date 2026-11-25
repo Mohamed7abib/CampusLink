@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | CampusLink{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">Notifications</h1>
+            <p class="text-muted mb-0">Stay up to date with your CampusLink activity.</p>
+        </div>
+        <form method="post" action="{% url 'notifications:mark_all_read' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-primary">Mark all as read</button>
+        </form>
+    </div>
+
+    <div class="btn-group mb-4" role="group" aria-label="Notification filters">
+        <a class="btn {% if selected_filter == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+           href="?filter=all">All</a>
+        <a class="btn {% if selected_filter == 'unread' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+           href="?filter=unread">Unread</a>
+        <a class="btn {% if selected_filter == 'read' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+           href="?filter=read">Read</a>
+    </div>
+
+    {% for notification in notifications %}
+        <article class="card border-0 shadow-sm mb-3 {% if not notification.is_read %}border-start border-primary border-4{% endif %}">
+            <div class="card-body d-flex justify-content-between gap-3">
+                <div>
+                    <span class="badge text-bg-secondary mb-2">{{ notification.get_notification_type_display }}</span>
+                    <h2 class="h5 mb-1">{{ notification.title }}</h2>
+                    <p class="mb-1">{{ notification.message }}</p>
+                    <small class="text-muted">{{ notification.created_at|date:"M j, Y, g:i a" }}</small>
+                    {% if notification.related_url %}
+                        <a class="d-block mt-2" href="{{ notification.related_url }}">View details</a>
+                    {% endif %}
+                </div>
+                {% if not notification.is_read %}
+                    <form method="post" action="{% url 'notifications:mark_read' notification.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Mark read</button>
+                    </form>
+                {% endif %}
+            </div>
+        </article>
+    {% empty %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <h2 class="h5">No notifications</h2>
+                <p class="text-muted mb-0">You are all caught up for this view.</p>
+            </div>
+        </div>
+    {% endfor %}
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav aria-label="Notification pages">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?filter={{ selected_filter }}&page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?filter={{ selected_filter }}&page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</main>
+{% endblock %}

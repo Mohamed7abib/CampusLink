@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ organization.name }} | CampusLink{% endblock %}
+{% block content %}
+<main class="container py-5">
+  <div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <div class="d-flex gap-3 align-items-center mb-3">
+      {% if organization.logo %}<img src="{{ organization.logo.url }}" alt="{{ organization.name }} logo" class="rounded" style="width:80px;height:80px;object-fit:cover">{% endif %}
+      <div><h1 class="h2 mb-1">{{ organization.name }}</h1><span class="badge text-bg-primary">{{ organization.get_organization_type_display }}</span>{% if organization.is_verified %}<span class="badge text-bg-success ms-1">Verified</span>{% endif %}</div>
+    </div>
+    <p>{{ organization.description }}</p>
+    {% if organization.industry %}<p class="text-muted mb-1">Industry: {{ organization.industry }}</p>{% endif %}
+    {% if organization.website %}<a href="{{ organization.website }}" rel="noopener noreferrer">Website</a>{% endif %}
+    {% if user.is_authenticated and user.role == "CLUB" %}<a class="btn btn-primary ms-2" href="{% url 'communications:contact_organization' organization.slug %}">Contact organization</a>{% endif %}
+  </div></div>
+</main>
+{% endblock %}

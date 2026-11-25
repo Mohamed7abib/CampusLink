@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance token | CampusLink{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="card border-0 shadow-sm mx-auto" style="max-width: 640px;"><div class="card-body p-4 text-center">
+        <h1 class="h2">Secure attendance token</h1>
+        <p class="text-muted">{{ registration.event.title }}</p>
+        <p>Show this token to the event organizer. It contains no personal information and expires after 24 hours.</p>
+        <code class="d-block border rounded p-3 mb-3 text-break">{{ token }}</code>
+        <form method="post" action="{{ check_in_url }}" class="text-start">{% csrf_token %}<label class="form-label" for="token">Organizer check-in token</label><input class="form-control" id="token" name="token" value="{{ token }}"><button class="btn btn-primary mt-3" type="submit">Check in participant</button></form>
+    </div></div>
+</main>
+{% endblock %}

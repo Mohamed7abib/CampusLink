@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Events | CampusLink{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">Campus events</h1>
+            <p class="text-muted mb-0">Discover activities from clubs you can access.</p>
+        </div>
+        {% if user.is_authenticated and user.role == "CLUB" %}
+            <a class="btn btn-primary" href="{% url 'events:manage' %}">Manage my events</a>
+        {% elif user.is_authenticated and user.role == "STUDENT" %}
+            <a class="btn btn-outline-primary" href="{% url 'events:my_registrations' %}">My registrations</a>
+        {% endif %}
+    </div>
+
+    <form method="get" class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-2">
+                <div class="col-lg-4"><label class="form-label" for="event-query">Search</label><input id="event-query" class="form-control" name="q" value="{{ query }}" placeholder="Title or description"></div>
+                <div class="col-md-3 col-lg-2"><label class="form-label" for="event-category">Category</label><select id="event-category" class="form-select" name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select></div>
+                <div class="col-md-3 col-lg-2"><label class="form-label" for="event-club">Club</label><select id="event-club" class="form-select" name="club"><option value="">All clubs</option>{% for club in clubs %}<option value="{{ club.pk }}" {% if club.pk|stringformat:"s" == selected_club %}selected{% endif %}>{{ club.name }}</option>{% endfor %}</select></div>
+                <div class="col-md-3 col-lg-2"><label class="form-label" for="event-period">When</label><select id="event-period" class="form-select" name="period"><option value="upcoming" {% if selected_period == "upcoming" %}selected{% endif %}>Upcoming</option><option value="ongoing" {% if selected_period == "ongoing" %}selected{% endif %}>Ongoing</option><option value="past" {% if selected_period == "past" %}selected{% endif %}>Past</option></select></div>
+                <div class="col-md-3 col-lg-2"><label class="form-label" for="event-sort">Sort</label><select id="event-sort" class="form-select" name="sort"><option value="date" {% if selected_sort == "date" %}selected{% endif %}>Date</option><option value="title" {% if selected_sort == "title" %}selected{% endif %}>Title</option><option value="recent" {% if selected_sort == "recent" %}selected{% endif %}>Recently added</option></select></div>
+                <div class="col-md-3"><label class="form-label" for="event-date-from">From</label><input id="event-date-from" class="form-control" type="date" name="date_from" value="{{ date_from }}"></div>
+                <div class="col-md-3"><label class="form-label" for="event-date-to">To</label><input id="event-date-to" class="form-control" type="date" name="date_to" value="{{ date_to }}"></div>
+            </div>
+            <button class="btn btn-primary mt-3" type="submit">Apply filters</button>
+        </div>
+    </form>
+
+    <div class="row g-4">
+        {% for event in events %}
+            <div class="col-md-6 col-lg-4">
+                <article class="card border-0 shadow-sm h-100">
+                    {% if event.banner %}<img src="{{ event.banner.url }}" class="card-img-top" alt="{{ event.title }} banner" style="height: 170px; object-fit: cover;">{% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <span class="badge text-bg-light align-self-start mb-2">{{ event.category }}</span>
+                        <h2 class="h5">{{ event.title }}</h2>
+                        <p class="small text-muted mb-2">{{ event.club.name }} · {{ event.start_at|date:"M j, Y, g:i a" }}</p>
+                        <p class="card-text">{{ event.description|truncatewords:24 }}</p>
+                        <a class="btn btn-outline-primary mt-auto" href="{% url 'events:detail' event.pk %}">View event</a>
+                    </div>
+                </article>
+            </div>
+        {% empty %}
+            <div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><h2 class="h5">No events found</h2><p class="text-muted mb-0">Try another filter or check back later.</p></div></div></div>
+        {% endfor %}
+    </div>
+    {% include "events/pagination.html" %}
+</main>
+{% endblock %}

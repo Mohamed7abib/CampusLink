@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }} | CampusLink{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <article class="card border-0 shadow-sm">
+                {% if event.banner %}<img src="{{ event.banner.url }}" class="card-img-top" alt="{{ event.title }} banner" style="max-height: 360px; object-fit: cover;">{% endif %}
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap gap-2 mb-2"><span class="badge text-bg-primary">{{ event.category }}</span><span class="badge {% if event.status == 'CANCELLED' %}text-bg-danger{% else %}text-bg-success{% endif %}">{{ event.get_status_display }}</span></div>
+                    <h1 class="h2">{{ event.title }}</h1>
+                    <p class="text-muted">{{ event.description }}</p>
+                    <dl class="row">
+                        <dt class="col-sm-3">When</dt><dd class="col-sm-9">{{ event.start_at|date:"M j, Y, g:i a" }} – {{ event.end_at|date:"M j, Y, g:i a" }}</dd>
+                        <dt class="col-sm-3">Location</dt><dd class="col-sm-9">{{ event.location }}</dd>
+                        <dt class="col-sm-3">Organizer</dt><dd class="col-sm-9">{{ event.organizer }} · <a href="{% url 'clubs:club_detail' event.club.slug %}">{{ event.club.name }}</a></dd>
+                        <dt class="col-sm-3">Capacity</dt><dd class="col-sm-9">{% if event.capacity %}{{ event.remaining_places }} place{{ event.remaining_places|pluralize }} remaining{% else %}Unlimited{% endif %}</dd>
+                        {% if event.registration_deadline %}<dt class="col-sm-3">Registration closes</dt><dd class="col-sm-9">{{ event.registration_deadline|date:"M j, Y, g:i a" }}</dd>{% endif %}
+                    </dl>
+                </div>
+            </article>
+        </div>
+        <div class="col-lg-4">
+            <section class="card border-0 shadow-sm"><div class="card-body">
+                <h2 class="h5">Registration</h2>
+                {% if event.status == "CANCELLED" %}<p class="text-danger">This event has been cancelled.</p>
+                {% elif registration and registration.status != "CANCELLED" %}
+                    <p class="text-success">You are {{ registration.get_status_display|lower }}.</p>
+                    {% if registration_open %}<form method="post" action="{% url 'events:cancel_registration' event.pk %}">{% csrf_token %}<button class="btn btn-outline-danger w-100" type="submit">Cancel registration</button></form>{% endif %}
+                    {% if registration.status == "REGISTERED" %}<a class="btn btn-outline-secondary w-100 mt-2" href="{% url 'events:registration_token' registration.pk %}">My attendance QR token</a>{% endif %}
+                {% elif can_register %}
+                    <form method="post" action="{% url 'events:register' event.pk %}">{% csrf_token %}<button class="btn btn-primary w-100" type="submit">Register now</button></form>
+                {% else %}<p class="text-muted mb-0">Sign in as a student to register for this event.</p>{% endif %}
+            </div></section>
+        </div>
+    </div>
+</main>
+{% endblock %}

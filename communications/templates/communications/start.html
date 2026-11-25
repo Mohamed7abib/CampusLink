@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}New message | CampusLink{% endblock %}
+{% block content %}
+<main class="container py-5"><div class="card border-0 shadow-sm mx-auto" style="max-width:760px"><div class="card-body p-4">
+  <h1 class="h2">Message {{ recipient.get_full_name|default:recipient.username }}</h1>
+  <form method="post">{% csrf_token %}<div class="mb-3"><label class="form-label" for="{{ form.body.id_for_label }}">Message</label>{{ form.body }}{% for error in form.body.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div><button class="btn btn-primary">Send message</button></form>
+</div></div></main>
+{% endblock %}

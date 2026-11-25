@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Advanced search | CampusLink{% endblock %}
+{% block content %}
+<main class="container py-5">
+    <div class="mb-4">
+        <h1 class="h2">Search CampusLink</h1>
+        <p class="text-muted">Find clubs, events, organizations, and opportunities you can access.</p>
+    </div>
+    <form method="get" class="row g-4">
+        <aside class="col-lg-3">
+            <button class="btn btn-outline-primary d-lg-none w-100 mb-3" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#search-filters"
+                    aria-controls="search-filters">Show filters</button>
+            <div class="collapse d-lg-block" id="search-filters">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h2 class="h6">Filter by type</h2>
+                        {% for key, label in content_types.items %}
+                            {% if key != "partnership" or user.is_authenticated %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="type"
+                                           value="{{ key }}" id="type-{{ key }}"
+                                           {% if key in selected_types %}checked{% endif %}>
+                                    <label class="form-check-label" for="type-{{ key }}">{{ label }}</label>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                        <hr>
+                        <label class="form-label" for="category">Category</label>
+                        <select class="form-select mb-3" id="category" name="category">
+                            <option value="">All categories</option>
+                            {% for category in categories %}
+                                <option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>
+                            {% endfor %}
+                        </select>
+                        <label class="form-label" for="date-from">Date from</label>
+                        <input class="form-control mb-3" id="date-from" type="date" name="date_from" value="{{ date_from }}">
+                        <label class="form-label" for="date-to">Date to</label>
+                        <input class="form-control mb-3" id="date-to" type="date" name="date_to" value="{{ date_to }}">
+                        <label class="form-label" for="sort">Sort by</label>
+                        <select class="form-select mb-3" id="sort" name="sort">
+                            <option value="relevance" {% if selected_sort == "relevance" %}selected{% endif %}>Relevance</option>
+                            <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>Newest</option>
+                            <option value="popular" {% if selected_sort == "popular" %}selected{% endif %}>Popularity</option>
+                        </select>
+                        <button class="btn btn-primary w-100" type="submit">Apply filters</button>
+                        <a class="btn btn-link w-100 mt-2" href="{% url 'discovery:search' %}">Clear all</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <section class="col-lg-9">
+            <div class="input-group mb-3">
+                <label class="visually-hidden" for="search-query">Search</label>
+                <input class="form-control form-control-lg" id="search-query" type="search" name="q"
+                       value="{{ query }}" placeholder="Search by name, title, description, or keyword">
+                <button class="btn btn-primary" type="submit">Search</button>
+                {% if query %}<a class="btn btn-outline-secondary" href="{% url 'discovery:search' %}" aria-label="Clear search">Clear</a>{% endif %}
+            </div>
+            {% if selected_types or selected_category or query or date_from or date_to %}
+                <p class="small text-muted">Active filters are applied. {{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }} found.</p>
+            {% endif %}
+            <div class="row g-3">
+                {% for result in results %}
+                    <div class="col-md-6">
+                        <article class="card border-0 shadow-sm h-100">
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between gap-2">
+                                    <span class="badge text-bg-light align-self-start">{{ result.type_label }}</span>
+                                    {% if result.category %}<span class="small text-muted">{{ result.category }}</span>{% endif %}
+                                </div>
+                                <h2 class="h5 mt-2"><a href="{{ result.url }}" class="text-decoration-none">{{ result.title }}</a></h2>
+                                <p class="text-muted">{{ result.description|truncatewords:28 }}</p>
+                                <small class="text-muted mt-auto">{{ result.metadata }}</small>
+                            </div>
+                        </article>
+                    </div>
+                {% empty %}
+                    <div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body text-center py-5">
+                        <h2 class="h5">No matching content</h2>
+                        <p class="text-muted">Try a broader keyword or remove one of the filters.</p>
+                        <a class="btn btn-outline-primary" href="{% url 'discovery:search' %}">Start over</a>
+                    </div></div></div>
+                {% endfor %}
+            </div>
+            {% if page_obj.paginator.num_pages > 1 %}
+                <nav class="mt-4" aria-label="Search results pages">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{{ query_string }}&page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}
+                        <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+                        {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{{ query_string }}&page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </section>
+    </form>
+    {% if recommendations %}
+        <section class="mt-5" aria-labelledby="recommendations-heading">
+            <h2 class="h4" id="recommendations-heading">Recommended for you</h2>
+            <p class="text-muted">Transparent suggestions based only on your CampusLink activity.</p>
+            <div class="row g-3">
+                {% for recommendation in recommendations %}
+                    <div class="col-md-6 col-lg-3"><article class="card border-0 shadow-sm h-100"><div class="card-body">
+                        <span class="badge text-bg-light">{{ recommendation.type|title }}</span>
+                        <h3 class="h6 mt-2"><a href="{{ recommendation.url }}">{{ recommendation.title }}</a></h3>
+                        <p class="small text-muted">{{ recommendation.description|truncatewords:14 }}</p>
+                        <small class="text-muted">{{ recommendation.reasons|join:" " }}</small>
+                    </div></article></div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Administration | CampusLink{% endblock %}
+{% block content %}
+<main class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div><h1 class="h2">Administration overview</h1><p class="text-muted mb-0">{{ subtitle }}</p></div>
+        <span class="badge text-bg-dark">Staff only</span>
+    </div>
+    {% if period_error %}<div class="alert alert-warning">{{ period_error }} Showing the last 30 days.</div>{% endif %}
+    <form method="get" class="card border-0 shadow-sm mb-4"><div class="card-body row g-3 align-items-end">
+        <div class="col-md-4"><label class="form-label" for="period">Period</label><select class="form-select" id="period" name="period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="year">Current year</option><option value="custom">Custom range</option></select></div>
+        <div class="col-md-3"><label class="form-label" for="date-from">From</label><input class="form-control" id="date-from" type="date" name="date_from" value="{{ date_from }}"></div>
+        <div class="col-md-3"><label class="form-label" for="date-to">To</label><input class="form-control" id="date-to" type="date" name="date_to" value="{{ date_to }}"></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100">Apply</button></div>
+    </div></form>
+    <div class="row g-3 mb-4">{% for metric in metrics %}<div class="col-sm-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><small class="text-muted">{{ metric.label }}</small><div class="h3 mb-1">{{ metric.value }}</div><small class="text-muted">{{ metric.description }}</small></div></div></div>{% endfor %}</div>
+    <section class="card border-0 shadow-sm mb-4"><div class="card-body"><h2 class="h5">Quick links</h2><div class="d-flex flex-wrap gap-2">{% for url_name, label in quick_links %}<a class="btn btn-outline-primary" href="{% url url_name %}">{{ label }}</a>{% endfor %}</div></div></section>
+    <div class="row g-4"><div class="col-lg-6"><section class="card border-0 shadow-sm"><div class="card-body"><h2 class="h5">Recent administrative audit</h2>{% for entry in recent_audits %}<div class="border-bottom py-2 small"><strong>{{ entry.action }}</strong> · {{ entry.actor.username }}<span class="d-block text-muted">{{ entry.created_at|date:"M j, Y, g:i a" }}</span></div>{% empty %}<p class="text-muted mb-0">No administrative actions recorded.</p>{% endfor %}</div></section></div><div class="col-lg-6"><section class="card border-0 shadow-sm"><div class="card-body"><h2 class="h5">Django admin actions</h2>{% for entry in recent_admin_actions %}<div class="border-bottom py-2 small"><strong>{{ entry.get_change_message }}</strong> · {{ entry.user.username }}<span class="d-block text-muted">{{ entry.action_time|date:"M j, Y, g:i a" }}</span></div>{% empty %}<p class="text-muted mb-0">No Django admin actions recorded.</p>{% endfor %}</div></section></div></div>
+</main>
+{% endblock %}

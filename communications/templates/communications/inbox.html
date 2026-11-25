@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Messages | CampusLink{% endblock %}
+{% block content %}
+<main class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h2 mb-0">Messages</h1></div>
+  <form class="mb-4"><div class="input-group"><input class="form-control" name="q" value="{{ query }}" placeholder="Search by participant"><button class="btn btn-outline-primary">Search</button></div></form>
+  <div class="card border-0 shadow-sm"><div class="list-group list-group-flush">
+    {% for conversation in conversations %}
+      <a class="list-group-item list-group-item-action {% if conversation.unread_count %}fw-semibold{% endif %}" href="{% url 'communications:conversation' conversation.pk %}">
+        {% if conversation.participant_one_id == user.pk %}{{ conversation.participant_two.get_full_name|default:conversation.participant_two.username }}{% else %}{{ conversation.participant_one.get_full_name|default:conversation.participant_one.username }}{% endif %}
+        {% if conversation.unread_count %}<span class="badge text-bg-danger float-end">{{ conversation.unread_count }} unread</span>{% endif %}
+        <small class="d-block text-muted">{{ conversation.updated_at|date:"M j, Y, g:i a" }}</small>
+      </a>
+    {% empty %}<div class="list-group-item text-muted">No conversations yet.</div>{% endfor %}
+  </div></div>
+  {% include "communications/pagination.html" %}
+</main>
+{% endblock %}

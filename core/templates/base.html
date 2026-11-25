@@ -13,11 +13,69 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
     <div class="container">
         <a class="navbar-brand fw-bold" href="/">CampusLink</a>
-        <div class="navbar-nav ms-auto">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#main-navigation" aria-controls="main-navigation"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="main-navigation">
+        <div class="navbar-nav ms-auto align-items-lg-center">
             <a class="nav-link" href="{% url 'clubs:discover_clubs' %}">
                 Discover Clubs
             </a>
+            <a class="nav-link" href="{% url 'events:discover' %}">
+                Events
+            </a>
+            <a class="nav-link" href="{% url 'organizations:opportunities' %}">
+                Sponsors
+            </a>
+            <a class="nav-link" href="{% url 'discovery:search' %}">
+                Search
+            </a>
             {% if user.is_authenticated %}
+                <a class="nav-link" href="{% url 'analytics:dashboard' %}">
+                    Insights
+                </a>
+                {% if user.is_staff %}
+                    <a class="nav-link" href="{% url 'moderation:dashboard' %}">
+                        Administration
+                    </a>
+                {% endif %}
+            {% endif %}
+            {% if user.is_authenticated %}
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle position-relative" href="#"
+                       role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" aria-label="Notifications">
+                        <span aria-hidden="true">&#128276;</span> Notifications
+                        {% if notification_unread_count %}
+                            <span class="badge rounded-pill text-bg-danger">{{ notification_unread_count }}</span>
+                        {% endif %}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-label="Recent notifications">
+                        {% for notification in recent_notifications %}
+                            <li>
+                                {% if notification.related_url %}
+                                    <a class="dropdown-item {% if not notification.is_read %}fw-semibold{% endif %}"
+                                       href="{{ notification.related_url }}">
+                                {% else %}
+                                    <span class="dropdown-item {% if not notification.is_read %}fw-semibold{% endif %}">
+                                {% endif %}
+                                    {{ notification.title }}
+                                    <small class="d-block text-muted">{{ notification.message|truncatewords:10 }}</small>
+                                {% if notification.related_url %}</a>{% else %}</span>{% endif %}
+                            </li>
+                        {% empty %}
+                            <li><span class="dropdown-item-text text-muted">No notifications yet.</span></li>
+                        {% endfor %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-primary" href="{% url 'notifications:list' %}">View all notifications</a></li>
+                    </ul>
+                </div>
+                <a class="nav-link position-relative" href="{% url 'communications:inbox' %}">
+                    Messages
+                    {% if message_unread_count %}<span class="badge rounded-pill text-bg-danger">{{ message_unread_count }}</span>{% endif %}
+                </a>
                 <a class="nav-link" href="{% url 'clubs:my_applications' %}">
                     My Applications
                 </a>
@@ -28,6 +86,14 @@
             {% if user.is_authenticated and user.role == "CLUB" %}
                 <a class="nav-link" href="{% url 'clubs:dashboard' %}">
                     Club Dashboard
+                </a>
+                <a class="nav-link" href="{% url 'organizations:my_applications' %}">
+                    Sponsorship
+                </a>
+            {% endif %}
+            {% if user.is_authenticated and user.role == "SPONSOR" or user.is_authenticated and user.role == "PARTNER" %}
+                <a class="nav-link" href="{% url 'organizations:dashboard' %}">
+                    Organization Dashboard
                 </a>
             {% endif %}
             {% if user.is_authenticated and user.role == "STUDENT" %}
@@ -53,6 +119,7 @@
                 <a class="nav-link" href="{% url 'login' %}">Login</a>
                 <a class="nav-link" href="{% url 'register' %}">Register</a>
             {% endif %}
+        </div>
         </div>
     </div>
 </nav>

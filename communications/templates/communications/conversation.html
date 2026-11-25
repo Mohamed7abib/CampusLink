@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Conversation | CampusLink{% endblock %}
+{% block content %}
+<main class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h2 mb-1">Conversation</h1><p class="text-muted mb-0">{{ other_participant.get_full_name|default:other_participant.username }}</p></div><form method="post" action="{% url 'communications:mark_read' conversation.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary">Mark as read</button></form></div>
+  <section class="card border-0 shadow-sm mb-4"><div class="card-body">
+    {% for message in messages_page %}
+      <article class="border-bottom py-3 {% if message.sender_id == user.pk %}text-end{% endif %}">
+        <small class="text-muted">{{ message.sender.get_full_name|default:message.sender.username }} · {{ message.created_at|date:"M j, Y, g:i a" }}{% if message.edited_at %} · edited{% endif %}</small>
+        {% if message.is_deleted %}<p class="text-muted fst-italic mb-2">This message was deleted.</p>{% else %}<p class="mb-2" style="white-space:pre-wrap">{{ message.body }}</p>{% if message.sender_id == user.pk %}<div class="d-flex justify-content-end gap-2"><form method="post" action="{% url 'communications:edit_message' message.pk %}" class="d-flex gap-1">{% csrf_token %}<input name="body" value="{{ message.body }}" maxlength="5000" class="form-control form-control-sm"><button class="btn btn-sm btn-outline-secondary">Edit</button></form><form method="post" action="{% url 'communications:delete_message' message.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form></div>{% else %}<form method="post" action="{% url 'communications:report_message' message.pk %}" class="d-flex justify-content-end gap-1 mt-2"><input name="reason" required maxlength="120" class="form-control form-control-sm" placeholder="Report reason" aria-label="Report reason"><button class="btn btn-sm btn-outline-warning">Report</button></form>{% endif %}{% endif %}
+      </article>
+    {% empty %}<p class="text-muted mb-0">No messages in this conversation yet.</p>{% endfor %}
+  </div></section>
+  {% include "communications/pagination.html" %}
+  <form method="post" action="{% url 'communications:send' conversation.pk %}" class="card border-0 shadow-sm mt-4"><div class="card-body"><label class="form-label" for="{{ message_form.body.id_for_label }}">Reply</label>{{ message_form.body }}{% csrf_token %}<button class="btn btn-primary mt-2">Send</button></div></form>
+</main>
+{% endblock %}

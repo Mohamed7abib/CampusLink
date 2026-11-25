@@ -291,6 +291,7 @@ class ClubPost(models.Model):
         related_name="posts",
     )
     content = models.TextField(max_length=5000)
+    is_hidden = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -298,6 +299,114 @@ class ClubPost(models.Model):
 
     def __str__(self):
         return f"{self.club.name} post {self.pk}"
+
+
+def campaign_upload_path(instance, filename):
+    return f"clubs/{instance.club.slug}/campaigns/{filename}"
+
+
+class AdvertisingCampaign(models.Model):
+
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", "Draft"
+        PENDING_REVIEW = "PENDING_REVIEW", "Pending Internal Review"
+        CHANGES_REQUESTED = "CHANGES_REQUESTED", "Changes Requested"
+        APPROVED = "APPROVED", "Approved Internally"
+        SCHEDULED = "SCHEDULED", "Scheduled"
+        PUBLISHED = "PUBLISHED", "Published"
+        REJECTED = "REJECTED", "Rejected"
+        ARCHIVED = "ARCHIVED", "Archived"
+
+    club = models.ForeignKey(
+        Club,
+        on_delete=models.CASCADE,
+        related_name="advertising_campaigns",
+    )
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    poster_image = models.FileField(
+        upload_to=campaign_upload_path,
+        blank=True,
+        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"])],
+    )
+    call_to_action = models.CharField(max_length=100, blank=True)
+    destination_url = models.URLField(blank=True)
+    category = models.CharField(max_length=100, blank=True)
+    target_audience = models.CharField(max_length=100, blank=True)
+    start_at = models.DateTimeField(null=True, blank=True)
+    end_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.DRAFT,
+    )
+    is_hidden = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["club", "status"]),
+            models.Index(fields=["status", "start_at"]),
+        ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from django.utils import timezone as tz
+        errors = {}
+        if self.start_at and self.end_at and self.start_at >= self.end_at:
+            errors["end_at"] = "The campaign must end after it starts."
+        if errors:
+            raise ValidationError(errors)
+
+    @property
+    def is_active(self):
+        if self.status != self.Status.PUBLISHED or self.is_hidden:
+            return False
+        now = tz.now()
+        if self.start_at and self.start_at > now:
+            return False
+        if self.end_at and self.end_at <= now:
+            return False
+        return True
+
+    def __str__(self):
+        return f"{self.club.name}: {self.title}"
+
+
+class CampaignReview(models.Model):
+
+    class Decision(models.TextChoices):
+        APPROVE = "APPROVE", "Approve"
+        REQUEST_CHANGES = "REQUEST_CHANGES", "Request Changes"
+        REJECT = "REJECT", "Reject"
+
+    campaign = models.ForeignKey(
+        AdvertisingCampaign,
+        on_delete=models.CASCADE,
+        related_name="reviews",
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="campaign_reviews",
+    )
+    decision = models.CharField(max_length=20, choices=Decision.choices)
+    feedback = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["campaign", "reviewer"],
+                name="unique_campaign_reviewer",
+            )
+        ]
+
+    def __str__(self):
+        return f"Review of {self.campaign} by {self.reviewer}"
 
 
 class PostLike(models.Model):

@@ -10,6 +10,12 @@ from django.views.decorators.http import require_POST
 from clubs.models import Club, ClubNotification
 from .models import MembershipHistory, MembershipNotification, MembershipRequest
 from .forms import MembershipApplicationForm, MembershipReviewForm
+from notifications.services import (
+    notify_department_assigned,
+    notify_membership_reviewed,
+    notify_membership_submitted,
+)
+from notifications.models import Notification
 
 
 @login_required
@@ -56,6 +62,7 @@ def join_club(request, slug):
             kind="SUBMITTED",
             message=f"Your membership request for {club.name} was submitted.",
         )
+        notify_membership_submitted(membership)
         ClubNotification.objects.create(
             club=club,
             title="New membership request",
@@ -81,7 +88,7 @@ def my_memberships(request):
     ).select_related("club", "department", "reviewed_by").prefetch_related(
         "history"
     )
-    notifications = MembershipNotification.objects.filter(
+    notifications = Notification.objects.filter(
         recipient=request.user
     )[:10]
 
@@ -92,7 +99,6 @@ def my_memberships(request):
     )
 
 
-@login_required
 @login_required
 @require_POST
 def delete_membership_request(request, request_id):
@@ -123,6 +129,7 @@ def delete_membership_request(request, request_id):
     return redirect("memberships:my_memberships")
 
 
+@login_required
 def manage_membership_requests(request, slug):
     club = _get_managed_club(request, slug)
     status = request.GET.get("status", "").strip()
@@ -220,6 +227,15 @@ def review_membership_request(request, slug, request_id):
                 )
             },
         )
+        notify_membership_reviewed(membership_request, status)
+        department_changed = membership_request.department_id != (
+            existing_department.pk if existing_department else None
+        )
+        if department_changed or (
+            status == MembershipRequest.Status.APPROVED
+            and membership_request.department_id
+        ):
+            notify_department_assigned(membership_request)
     messages.success(
         request,
         f"Membership request {status.lower()}."

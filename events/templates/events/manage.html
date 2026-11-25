@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Manage events | CampusLink{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><h1 class="h2">{{ club.name }} events</h1><p class="text-muted mb-0">Create, publish, and manage event attendance.</p></div><a class="btn btn-primary" href="{% url 'events:create' %}">Create event</a></div>
+    {% for event in events %}
+        <article class="card border-0 shadow-sm mb-3"><div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between gap-3"><div><h2 class="h5 mb-1">{{ event.title }}</h2><p class="small text-muted mb-0">{{ event.start_at|date:"M j, Y, g:i a" }} · {{ event.get_status_display }}</p></div><span class="badge {% if event.status == 'PUBLISHED' %}text-bg-success{% elif event.status == 'CANCELLED' %}text-bg-danger{% else %}text-bg-secondary{% endif %} align-self-start">{{ event.get_status_display }}</span></div>
+            <p class="small text-muted mb-0">{{ event.registration_total }} registered{% if event.capacity %} · {{ event.remaining_places }} places remaining{% endif %}</p>
+            <div class="d-flex flex-wrap gap-2 mt-3"><a class="btn btn-sm btn-outline-primary" href="{% url 'events:edit' event.pk %}">Edit</a><a class="btn btn-sm btn-outline-secondary" href="{% url 'events:participants' event.pk %}">Participants</a>{% if event.status == "DRAFT" %}<form method="post" action="{% url 'events:publish' event.pk %}">{% csrf_token %}<button class="btn btn-sm btn-success" type="submit">Publish</button></form>{% endif %}{% if event.status != "CANCELLED" %}<form method="post" action="{% url 'events:cancel' event.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-warning" type="submit">Cancel</button></form>{% endif %}<form method="post" action="{% url 'events:delete' event.pk %}" onsubmit="return confirm('Delete this event?');">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></div>
+        </div></article>
+    {% empty %}<div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><h2 class="h5">No events yet</h2><p class="text-muted">Create a draft event to get started.</p><a class="btn btn-primary" href="{% url 'events:create' %}">Create event</a></div></div>{% endfor %}
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}My event registrations | CampusLink{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="h2">My event registrations</h1><p class="text-muted mb-0">Track upcoming and past event registrations.</p></div><a class="btn btn-outline-primary" href="{% url 'events:discover' %}">Discover events</a></div>
+    {% for registration in registrations %}
+        <article class="card border-0 shadow-sm mb-3"><div class="card-body d-flex flex-wrap justify-content-between gap-3"><div><h2 class="h5 mb-1"><a href="{% url 'events:detail' registration.event.pk %}">{{ registration.event.title }}</a></h2><p class="small text-muted mb-0">{{ registration.event.club.name }} · {{ registration.event.start_at|date:"M j, Y, g:i a" }}</p></div><div class="text-end"><span class="badge {% if registration.status == 'REGISTERED' %}text-bg-success{% elif registration.status == 'WAITLISTED' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ registration.get_status_display }}</span>{% if registration.attended_at %}<div class="small text-success mt-1">Attendance recorded</div>{% endif %}{% if registration.status != "CANCELLED" %}<form method="post" action="{% url 'events:cancel_registration' registration.event.pk %}" class="mt-2">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button></form>{% endif %}</div></div></article>
+    {% empty %}<div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><h2 class="h5">No registrations yet</h2><a class="btn btn-primary" href="{% url 'events:discover' %}">Find an event</a></div></div>{% endfor %}
+    {% include "events/pagination.html" %}
+</main>
+{% endblock %}
