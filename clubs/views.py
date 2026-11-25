@@ -28,6 +28,10 @@ from .forms import (
     PostCommentForm,
     CampaignForm,
 )
+from notifications.services import (
+    notify_application_submitted,
+    notify_club_announcement,
+)
 
 
 def apply_for_club(request):
@@ -62,6 +66,7 @@ def apply_for_club(request):
                 department_formset.instance = application
                 department_formset.save()
 
+            notify_application_submitted(application)
             messages.success(
                 request,
                 (
@@ -568,6 +573,7 @@ def create_post(request):
         post = form.save(commit=False)
         post.club = club
         post.save()
+        notify_club_announcement(club, form.cleaned_data["content"])
         if club.followers.exists() and not club.notifications.filter(
             title="New club announcement",
             message=form.cleaned_data["content"],
